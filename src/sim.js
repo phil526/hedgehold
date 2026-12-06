@@ -262,6 +262,24 @@ const SIM = (() => {
   function heroRoll(S) { const h = S.hero; if (!h || !h.st.roll || h.roll > 0) return false; h.roll = ROLL_CD; h.anim = 0.6;
     S.rolls.push({ d: S.path.len, v: 520, dmg: 25 + h.lvl * 5, src: h, hit: new Set(), kind: 'hedgehog' }); S.ev.push({ k: 'heroRoll', t: h }); return true; }
 
-  return { create, step, startWave, place, canPlace, costOf, upgrade, upCost, canUp, blockedBy, sell, sellValue, cycleTarget, statsOf, heroStorm, heroRoll, at, nearestOnPath, STORM_CD, ROLL_CD, price };
+
+  // ---- next-wave preview and a between-waves save (for CONTINUE) ----
+  function peekWave(S) { // what the next wave holds: [{k, n}] biggest first, plus the boss key
+    const n = S.wave + 1; if (n > S.mode.waves) return null; const cnt = {};
+    for (const g of D.waveMix(n, S.seed + S.mapI * 31)) cnt[g[0]] = (cnt[g[0]] || 0) + g[1];
+    const list = Object.keys(cnt).map((k) => ({ k, n: cnt[k] })).sort((a, b) => b.n * D.FOES[b.k].hp - a.n * D.FOES[a.k].hp);
+    return { n, list, boss: S.map.bosses[n] || null };
+  }
+  function snapshot(S) {
+    return { v: 1, mapI: S.mapI, modeI: S.modeI, seed: S.seed, wave: S.wave, lives: S.lives, cash: S.cash, stats: Object.assign({}, S.stats),
+      towers: S.towers.map((t) => ({ k: t.k, x: t.x, y: t.y, up: t.up ? t.up.slice() : null, target: t.target, kills: t.kills, spent: t.spent, lvl: t.lvl, xp: t.xp, face: t.face })) };
+  }
+  function restore(o) {
+    const S = create(o.mapI, o.modeI, o.seed); S.wave = o.wave; S.lives = o.lives; S.cash = o.cash; Object.assign(S.stats, o.stats || {});
+    for (const q of o.towers || []) { const keep = S.cash; S.cash = 1e9; const t = place(S, q.k, q.x, q.y); S.cash = keep; if (!t) continue;
+      if (q.up) t.up = q.up.slice(); if (q.lvl) { t.lvl = q.lvl; t.xp = q.xp || 0; } t.target = q.target || t.target; t.kills = q.kills || 0; t.spent = q.spent || t.spent; if (q.face) t.face = q.face; t.st = statsOf(t); }
+    S.stats.spent = (o.stats && o.stats.spent) || S.stats.spent; S.ev.length = 0; return S;
+  }
+  return { peekWave, snapshot, restore, create, step, startWave, place, canPlace, costOf, upgrade, upCost, canUp, blockedBy, sell, sellValue, cycleTarget, statsOf, heroStorm, heroRoll, at, nearestOnPath, STORM_CD, ROLL_CD, price };
 })();
 if (typeof module !== 'undefined') module.exports = SIM;
