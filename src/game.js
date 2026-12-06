@@ -1,6 +1,6 @@
 // HEDGEHOLD - the game: scenes, board drawing, shop and upgrade panel, input (touch, mouse, keyboard, pad, Xbox Edge), effects, saves.
 'use strict';
-const VERSION = 'v2';
+const VERSION = 'v3';
 const cv = document.getElementById('game'); const ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 const IS_XBOX = /Xbox/i.test(navigator.userAgent);
@@ -212,7 +212,8 @@ function drawMaps() {
   arcadeButton('mback', 14, 14, Math.round(58 * u), 'dark', ICON.back, () => { sfx('back'); toTitle(); });
   if (!IS_TOUCH) text(G.padMode ? 'D-PAD: CHOOSE   A: PLAY   B: BACK' : 'ARROWS: CHOOSE   ENTER: PLAY   ESC: BACK', W / 2, H - 16 * u, 13 * u, CREAM);
 }
-function cover(name, dim) { const im = SPR[name]; if (!im) { ctx.fillStyle = '#2a1528'; ctx.fillRect(0, 0, W, H); return; } const k = Math.max(W / im.width, H / im.height); ctx.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k); if (dim) { ctx.fillStyle = 'rgba(40,16,40,' + dim + ')'; ctx.fillRect(0, 0, W, H); } }
+function cover(name, dim) { const im = SPR[name]; if (!im) { ctx.fillStyle = '#2a1528'; ctx.fillRect(0, 0, W, H); return; } const k = Math.max(W / im.width, H / im.height); ctx.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+  const m = MAPS.find((q) => q.img === name); if (m) { ctx.save(); ctx.translate((W - im.width * k) / 2, (H - im.height * k) / 2); ctx.scale(k, k); lifeStep(1 / 60, m); drawLifeUnder(m); drawLifeOver(m); ctx.restore(); } if (dim) { ctx.fillStyle = 'rgba(40,16,40,' + dim + ')'; ctx.fillRect(0, 0, W, H); } }
 function vignette() { if (!G.vign) { const v = document.createElement('canvas'); v.width = 256; v.height = 256; const c = v.getContext('2d'); const g = c.createRadialGradient(128, 128, 60, 128, 128, 182); g.addColorStop(0, 'rgba(40,16,40,0)'); g.addColorStop(1, 'rgba(40,16,40,0.5)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); G.vign = v; } ctx.drawImage(G.vign, 0, 0, W, H); }
 
 // ---------- title ----------
@@ -309,6 +310,7 @@ function drawBoard(L) {
   const S = G.S, k = L.k; const im = SPR[S.map.img];
   ctx.fillStyle = '#2a1528'; ctx.fillRect(0, 0, W, H); if (im) ctx.drawImage(im, L.ox, L.oy, L.bw, L.bh); ctx.fillStyle = 'rgba(40,16,40,0.05)'; ctx.fillRect(L.ox, L.oy, L.bw, L.bh);
   ctx.save(); ctx.translate(L.ox, L.oy); ctx.scale(k, k);
+  drawLifeUnder(S.map);
   // lily pads on the water
   for (const p of S.pads) centered('lilypad', p.x, p.y, 20, { alpha: Math.min(1, p.t) });
   for (const sp of S.spores) { ctx.save(); ctx.globalAlpha = 0.18 * Math.min(1, sp.t); ctx.fillStyle = '#d6e39a'; ctx.beginPath(); ctx.arc(sp.x, sp.y - 10, sp.r, 0, 7); ctx.fill(); ctx.restore(); }
@@ -323,6 +325,7 @@ function drawBoard(L) {
   for (const fx of G.fx) if (fx.k === 'ko') list.push({ y: fx.y, f: () => drawKo(fx) });
   list.sort((a, b) => a.y - b.y).forEach((e) => e.f());
   for (const o of S.shots) drawShot(o);
+  drawLifeOver(S.map);
   drawFx(L);
   // placing ghost
   if (G.placing) {
@@ -484,6 +487,7 @@ function frame(now) {
   if (G.scene === 'play' && G.S) {
     if (!G.menu) { G.acc += dt * G.speed; let n = 0; while (G.acc >= 1 / 60 && n < 10) { SIM.step(G.S, 1 / 60); eventsToFx(); G.acc -= 1 / 60; n++; } if (n >= 10) G.acc = 0;
       if (G.S.state === 'build' && G.S.auto && G.S.wave > 0 && !G.menu) SIM.startWave(G.S); updateFx(dt); }
+    lifeStep(dt, G.S.map);
     G.shake = Math.max(0, G.shake - dt); G.leakT = Math.max(0, (G.leakT || 0) - dt); G.broke = Math.max(0, (G.broke || 0) - dt);
     if (G.banner) G.banner.t += dt; if (G.waveMsg) G.waveMsg.t += dt;
     if (G.sel && !G.S.towers.includes(G.sel)) G.sel = null;
