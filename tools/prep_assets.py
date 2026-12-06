@@ -23,6 +23,7 @@ for b in ['frostqueen', 'boghag', 'tinker', 'kite']:
     names += ['foe_%s_n' % b, 'foe_%s_roar' % b, 'foe_%s_ouch' % b, 'foe_%s_ko' % b, 'foe_%s_angry' % b]
 names += ['foe_tinker_walk_0', 'foe_tinker_walk_1', 'foe_kite_walk_0', 'foe_kite_walk_1', 'foe_boghag_cast']
 names += ['fx_rock', 'fx_seed', 'fx_seedpop', 'fx_splash', 'fx_heal', 'fx_bubble', 'fx_gust', 'fx_tongue', 'fx_firefly', 'acorn', 'map_raft', 'lilypad', 'fx_leaf_0', 'fx_leaf_1', 'fx_leaf_2', 'fx_mist', 'hammer', 'crown', 'map_duck_0', 'map_duck_1', 'map_heron_0', 'map_goose_0', 'map_goose_1', 'map_lily', 'map_reeds', 'map_smoke']
+names += ['fx_bird_%d' % i for i in range(4)] + ['fx_leaf_%d' % i for i in range(3, 6)]
 names += ['fx_smoke_%d' % i for i in range(4)] + ['fx_dust_%d' % i for i in range(4)] + ['fx_drop_%d' % i for i in range(3)] + ['fx_chip_stone_%d' % i for i in range(3)] + ['fx_chip_ice_%d' % i for i in range(3)]
 out = os.path.join(R, 'assets', 'sprites'); os.makedirs(out, exist_ok=True); miss = []
 for n in names:

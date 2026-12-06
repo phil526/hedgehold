@@ -10,7 +10,7 @@ for f in sorted(glob.glob(os.path.join(R, 'assets', 'sprites', '*.*'))):
     mime = 'image/jpeg' if ext in ('jpg', 'jpeg') else 'image/' + ext
     sprites[name] = 'data:%s;base64,%s' % (mime, base64.b64encode(open(f, 'rb').read()).decode())
 sfx = {os.path.splitext(os.path.basename(f))[0]: 'data:audio/mpeg;base64,' + base64.b64encode(open(f, 'rb').read()).decode() for f in sorted(glob.glob(os.path.join(R, 'assets', 'sfx', '*.mp3')))}
-code = '\n'.join(src('src/' + n) for n in ['data.js', 'sim.js', 'audio.js', 'game.js'])
+code = '\n'.join(src('src/' + n) for n in ['data.js', 'anims.js', 'sim.js', 'audio.js', 'life.js', 'game.js'])
 code = code.replace("if (typeof module !== 'undefined') module.exports", "if (false) module.exports").replace("typeof module !== 'undefined' ? require('./data.js') :", "false ? 0 :")
 html = html.replace('/*SPRITES*/', 'window.HH_SPRITES=' + json.dumps(sprites) + ';window.HH_SFX=' + json.dumps(sfx) + ';')
 html = html.replace('/*GAME*/', code.replace('</script', '<\\/script'))
