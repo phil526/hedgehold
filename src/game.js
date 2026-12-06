@@ -1,6 +1,6 @@
 // HEDGEHOLD - the game: scenes, board drawing, shop and upgrade panel, input (touch, mouse, keyboard, pad, Xbox Edge), effects, saves.
 'use strict';
-const VERSION = 'v3';
+const VERSION = 'v4';
 const cv = document.getElementById('game'); const ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 const IS_XBOX = /Xbox/i.test(navigator.userAgent);
@@ -256,7 +256,7 @@ function eventsToFx() {
       case 'freeze': addFx({ k: 'croak', x: e.f.x, y: e.f.y - 60, r: 135, t: 0, life: 0.9, col: '#bfe6ff' }); sfx('ice'); break;
       case 'bubbleUp': sfx('splash'); break; case 'bubble': sfx('poof'); break;
       case 'roar': G.shake = 0.4; sfx('troll'); addFx({ k: 'rise', x: e.f.x, y: e.f.y - e.f.F.r - 20, s: 'HELP, LADS!', t: 0, life: 1.4, col: '#ffcf8a' }); break;
-      case 'boss': G.banner = { s: e.f.F.name.toUpperCase(), sub: 'is coming down the river!', t: 0 }; musicPlay('boss'); sfx('troll'); break;
+      case 'boss': G.banner = { s: e.f.F.name.toUpperCase(), sub: 'is coming down the lane!', t: 0 }; musicPlay('boss'); sfx('troll'); break;
       case 'level': addFx({ k: 'rise', x: e.t.x, y: e.t.y - 70, s: 'LEVEL ' + e.t.lvl + '!', t: 0, life: 1.4, col: GOLD }); sfx('crown'); if (HERO.levels[e.t.lvl] && HERO.levels[e.t.lvl].set && (HERO.levels[e.t.lvl].set.storm === 1 || HERO.levels[e.t.lvl].set.roll)) G.banner = { s: HERO.levels[e.t.lvl].d, sub: 'Bristle learned a new move', t: 0 }; break;
       case 'dig': addFx({ k: 'rise', x: e.t.x, y: e.t.y - 60, s: '+' + e.n, t: 0, life: 1.4, col: GOLD, acorn: true }); break;
       case 'wave': if (!e.boss) musicPlay(S.map.music); break;
@@ -271,7 +271,7 @@ function eventsToFx() {
 function endGame(won) {
   const S = G.S; const key = S.map.key + '-' + S.mode.key; if (won) { SAVE.medals[key] = true; } SAVE.best[key] = Math.max(SAVE.best[key] || 0, won ? S.mode.waves : S.wave - 1); save();
   sfx(won ? 'win' : 'lose'); G.speed = 1;
-  G.menu = { kind: 'result', title: won ? 'THE RIVER IS SAFE!' : 'THE RAIDERS GOT THROUGH', items: () => won ? [['PLAY ANOTHER RIVER', () => toMaps()], ['PLAY AGAIN', () => startGame(S.mapI, S.modeI)]] : [['TRY AGAIN', () => startGame(S.mapI, S.modeI)], ['BACK TO MAPS', () => toMaps()]],
+  G.menu = { kind: 'result', title: won ? 'THE HEDGE IS SAFE!' : 'THE RAIDERS GOT THROUGH', items: () => won ? [['PLAY ANOTHER BOARD', () => toMaps()], ['PLAY AGAIN', () => startGame(S.mapI, S.modeI)]] : [['TRY AGAIN', () => startGame(S.mapI, S.modeI)], ['BACK TO BOARDS', () => toMaps()]],
     head: (x, y, w, u) => { if (won) { const c = MEDAL_COL[S.modeI]; ctx.beginPath(); ctx.arc(W / 2, y + 66 * u, 44 * u, 0, 7); ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke(); centered('acorn', W / 2, y + 66 * u, 56 * u); sprite('hero_bristle_cheer', W / 2 - 120 * u, y + 115 * u, 90 * u); sprite('hero_cobble_cheer', W / 2 + 120 * u, y + 115 * u, 84 * u); }
       else { sprite('foe_goblin_laugh', W / 2, y + 112 * u, 100 * u, { flip: true }); }
       text((won ? S.mode.name + ' medal · ' : 'Reached wave ' + S.wave + ' · ') + S.stats.kills + ' raiders stopped', W / 2, y + 128 * u, 15 * u, CREAM); } };
@@ -418,7 +418,7 @@ function drawHUD(L) {
   // banners
   if (G.banner) { const b = G.banner; b.t += 0; const k = b.t; const a = k < 0.3 ? k / 0.3 : k > 2.4 ? Math.max(0, 1 - (k - 2.4) / 0.5) : 1; if (k > 2.9) G.banner = null; else { ctx.save(); ctx.globalAlpha = a; const cx = L.ox + L.bw / 2; outlined(b.s, cx, L.oy + L.bh * 0.3, 40 * u, GOLD, 'center', L.bw - 40); if (b.sub) outlined(b.sub, cx, L.oy + L.bh * 0.3 + 40 * u, 20 * u, CREAM); ctx.restore(); } }
   if (G.waveMsg) { const b = G.waveMsg; const k = b.t; if (k > 2.2) G.waveMsg = null; else { ctx.save(); ctx.globalAlpha = k > 1.7 ? 1 - (k - 1.7) / 0.5 : Math.min(1, k * 4); const cx = L.ox + L.bw / 2; outlined(b.s, cx, L.oy + L.bh * 0.16, 30 * u, CREAM); outlined(b.sub, cx, L.oy + L.bh * 0.16 + 30 * u, 18 * u, GOLD); ctx.restore(); } }
-  if (G.help && S.state === 'build' && !G.menu) { const msg = IS_TOUCH ? 'Tap a defender on the right, then tap beside the river to place it. Tap GO to send in the goblins.' : G.padMode ? 'LB / RB picks a defender, move the cursor, A places it. X sends the goblins.' : 'Click a defender on the right, then click beside the river (keys 1-8). SPACE sends the goblins.';
+  if (G.help && S.state === 'build' && !G.menu) { const msg = IS_TOUCH ? 'Tap a defender on the right, then tap the grass beside the path to place it. Tap GO to send in the goblins.' : G.padMode ? 'LB / RB picks a defender, move the cursor, A places it. X sends the goblins.' : 'Click a defender on the right, then click the grass beside the path (keys 1-8). SPACE sends the goblins.';
     const w = Math.min(L.bw - 40, 620 * u); const bx = L.ox + L.bw / 2 - w / 2, by = L.oy + L.bh - 120 * u; plaque(bx, by, w, 66 * u, { inner: CREAM }); wrapText(msg, L.ox + L.bw / 2, by + 33 * u, w - 30, 15 * u); }
   // the pad / keyboard cursor
   if (G.cur.on && !G.menu) { const cx = G.cur.x, cy = G.cur.y; ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = '#fff8ec'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 22); ctx.lineTo(6, 16); ctx.lineTo(11, 26); ctx.lineTo(15, 24); ctx.lineTo(10, 14); ctx.lineTo(18, 14); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }

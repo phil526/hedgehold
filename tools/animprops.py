@@ -119,7 +119,13 @@ for key, props in P.items():
     board = np.asarray(Image.open(os.path.join(R, 'assets', 'boards', 'board_%s.jpg' % key)).convert('RGB'))
     H, W = board.shape[:2]; rects = [p[1] for p in props]
     allp = props + grass_patches(board, key, rects, fit[key])
-    meta[key] = {'props': [], 'glow': GLOW.get(key, [])}
+    # open grass spots where the little creatures may sit, hop and land (away from the lane and the props)
+    a = board.astype(int); gr = (a[..., 1] > a[..., 0] - 6) & (a[..., 1] > a[..., 2] + 12); path = np.array(fit[key], float); rng = np.random.default_rng(11); spots = []
+    while len(spots) < 70:
+        x, y = int(rng.integers(40, W - 40)), int(rng.integers(60, H - 30))
+        if not gr[y - 6:y + 6, x - 6:x + 6].all() or np.min(np.hypot(path[:, 0] - x, path[:, 1] - y)) < 78: continue
+        spots.append([x, y])
+    meta[key] = {'props': [], 'glow': GLOW.get(key, []), 'spots': spots}
     a = board.astype(int); gm = ((a[..., 1] > a[..., 0] - 6) & (a[..., 1] > a[..., 2] + 20)).astype(np.uint8) * 255
     gim = Image.fromarray(gm).resize((384, 256), Image.BILINEAR); z = Image.new('RGBA', (384, 256), (255, 255, 255, 0)); z.putalpha(gim); z.save(os.path.join(R, 'assets', 'sprites', 'gmask_%s.webp' % key), 'WEBP', quality=70)
     for i, (kind, rect, amp, per, ex) in enumerate(allp):
