@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   const go = await p.evaluate(() => window.__hh.G.buttons.find((b) => b.id === 'go')); await p.touchscreen.tap(go.x + go.w / 2, go.y + go.h / 2); await p.waitForTimeout(400);
   const r = await p.evaluate(() => { const H = window.__hh, L = H.layout(); const card = H.G.buttons.find((b) => b.id === 'shopcobble'); return { L, card }; });
   await p.touchscreen.tap(r.card.x + r.card.w / 2, r.card.y + r.card.h / 2); await p.waitForTimeout(200);
-  await p.touchscreen.tap(r.L.ox + 300 * r.L.k, r.L.oy + 480 * r.L.k); await p.waitForTimeout(200);
+  await p.touchscreen.tap(r.L.ox + 470 * r.L.k, r.L.oy + 450 * r.L.k); await p.waitForTimeout(200);
   console.log('phone towers', await p.evaluate(() => window.__hh.G.S.towers.length), 'scene', await p.evaluate(() => window.__hh.G.scene));
   await p.screenshot({ path: '/tmp/hh/p_play.png' });
   const g2 = await p.evaluate(() => window.__hh.G.buttons.find((b) => b.id === 'go')); await p.touchscreen.tap(g2.x + g2.w / 2, g2.y + g2.h / 2); await p.waitForTimeout(6000);

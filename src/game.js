@@ -1,6 +1,6 @@
 // HEDGEHOLD - the game: scenes, board drawing, shop and upgrade panel, input (touch, mouse, keyboard, pad, Xbox Edge), effects, saves.
 'use strict';
-const VERSION = 'v1';
+const VERSION = 'v2';
 const cv = document.getElementById('game'); const ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 const IS_XBOX = /Xbox/i.test(navigator.userAgent);
@@ -197,11 +197,11 @@ function mapsPress(btn) {
 }
 const MEDAL_COL = ['#c98a4b', '#d9dde6', GOLD];
 function drawMaps() {
-  const u = clamp(Math.min(W / 1100, H / 650), 0.5, 1.4); cover('board_wend', 0.55); vignette();
-  outlined('CHOOSE A RIVER', W / 2, 44 * u, 36 * u, GOLD);
+  const u = clamp(Math.min(W / 1100, H / 650), 0.5, 1.4); cover(MAPS[G.mapSel || 0].img, 0.55); vignette();
+  outlined('CHOOSE A BOARD', W / 2, 44 * u, 36 * u, GOLD);
   const n = MAPS.length; const cw = Math.min(440 * u, (W - 60) / n - 30), ch = cw * 0.57; const gx = W / 2 - (n * cw + (n - 1) * 30) / 2, gy = 90 * u;
   MAPS.forEach((m, i) => { const x = gx + i * (cw + 30); const sel = i === G.mapSel; plaque(x - 8, gy - 8, cw + 16, ch + 70 * u, { sel, wood: '#6b3f2a' });
-    const im = SPR[m.img]; if (im) ctx.drawImage(im, x, gy, cw, ch); outlined(m.name.toUpperCase(), x + cw / 2, gy + ch + 22 * u, 22 * u, sel ? GOLD : CREAM); text(m.tag, x + cw / 2, gy + ch + 46 * u, 14 * u, '#5a3a2a');
+    const im = SPR[m.img]; if (im) { const sh = im.width * ch / cw; ctx.drawImage(im, 0, (im.height - sh) / 2, im.width, sh, x, gy, cw, ch); } outlined(m.name.toUpperCase(), x + cw / 2, gy + ch + 22 * u, 22 * u, sel ? GOLD : CREAM); text(m.tag, x + cw / 2, gy + ch + 46 * u, 14 * u, '#5a3a2a');
     MODES.forEach((md, j) => { const got = SAVE.medals[m.key + '-' + md.key]; const mx = x + cw - 26 * u - (2 - j) * 34 * u, my = gy + 24 * u; ctx.beginPath(); ctx.arc(mx, my, 14 * u, 0, 7); ctx.fillStyle = got ? MEDAL_COL[j] : 'rgba(40,20,40,0.45)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); if (got && SPR.acorn) centered('acorn', mx, my, 18 * u); });
     G.buttons.push({ id: 'map' + i, x, y: gy, w: cw, h: ch + 60 * u, fn: () => { if (G.mapSel === i && !IS_TOUCH) { sfx('chime'); startGame(i, G.modeSel); } else { G.mapSel = i; sfx('tick'); } } }); });
   const my = gy + ch + 90 * u; const bw = Math.min(250 * u, (W - 80) / 3 - 16), bh = 74 * u; const bx0 = W / 2 - (3 * bw + 2 * 24) / 2;
@@ -217,10 +217,10 @@ function vignette() { if (!G.vign) { const v = document.createElement('canvas');
 
 // ---------- title ----------
 function drawTitle() {
-  const u = clamp(Math.min(W / 1100, H / 650), 0.5, 1.5); cover('board_wend', 0.25 + 0.05 * Math.sin(G.t)); vignette();
+  const u = clamp(Math.min(W / 1100, H / 650), 0.5, 1.5); cover(MAPS[G.mapSel || 0].img, 0.25 + 0.05 * Math.sin(G.t)); vignette();
   const bob = Math.sin(G.t * 1.5) * 4 * u;
   ctx.save(); ctx.translate(W / 2, H * 0.24 + bob); ctx.rotate(-0.025); outlined('HEDGEHOLD', 0, 0, 96 * u, GOLD); ctx.restore();
-  outlined('Hold the river. Stop the goblin raid!', W / 2, H * 0.24 + 70 * u, 22 * u, CREAM);
+  outlined('Hold the lane. Stop the goblin raid!', W / 2, H * 0.24 + 70 * u, 22 * u, CREAM);
   const cast = ['hero_cobble', 'hero_puff', 'hero_shellby', 'hero_burrow', 'hero_bristle', 'hero_wick', 'hero_lily', 'hero_thistle'];
   const gy = H * 0.78, step = Math.min(130 * u, W / 9);
   cast.forEach((n, i) => { const x = W / 2 + (i - 3.5) * step; const big = n === 'hero_bristle'; const hop = Math.max(0, Math.sin(G.t * 3 + i * 0.8)) * 10 * u; shadow(x, gy, 34 * u * (big ? 1.3 : 1)); sprite(n, x, gy - hop, (big ? 130 : 96) * u); });
@@ -302,12 +302,12 @@ const TPOSE = { // defender pictures: idle frames + attack frame
   lily: (t) => t.anim > 0 ? 'hero_lily_tongue' : 'hero_lily',
   shellby: (t) => t.anim > 0 ? 'hero_shellby_cheer' : 'hero_shellby',
 };
-const THEIGHT = { bristle: 84, cobble: 80, puff: 70, wick: 76, thistle: 82, burrow: 74, lily: 74, shellby: 76 }; const FS = 1.35; // characters are drawn a bit bigger than the map's own scale so they read on the busy painting
+const THEIGHT = { bristle: 84, cobble: 80, puff: 70, wick: 76, thistle: 82, burrow: 74, lily: 74, shellby: 76 }; const FS = 1.35; // characters are drawn a bit bigger than the map's own scale so they read clearly
 function towerPic(k) { return k === 'thistle' ? 'hero_thistle' : 'hero_' + k; }
 
 function drawBoard(L) {
   const S = G.S, k = L.k; const im = SPR[S.map.img];
-  ctx.fillStyle = '#2a1528'; ctx.fillRect(0, 0, W, H); if (im) ctx.drawImage(im, L.ox, L.oy, L.bw, L.bh); ctx.fillStyle = 'rgba(40,16,40,0.2)'; ctx.fillRect(L.ox, L.oy, L.bw, L.bh);
+  ctx.fillStyle = '#2a1528'; ctx.fillRect(0, 0, W, H); if (im) ctx.drawImage(im, L.ox, L.oy, L.bw, L.bh); ctx.fillStyle = 'rgba(40,16,40,0.05)'; ctx.fillRect(L.ox, L.oy, L.bw, L.bh);
   ctx.save(); ctx.translate(L.ox, L.oy); ctx.scale(k, k);
   // lily pads on the water
   for (const p of S.pads) centered('lilypad', p.x, p.y, 20, { alpha: Math.min(1, p.t) });
@@ -354,9 +354,9 @@ function drawFoe(f, L) {
   if (f.air) shadow(f.x, f.y, r * 0.3);
   const flip = f.dir > 0; const bob = f.air ? 0 : Math.abs(Math.sin(f.phase * 8)) * 1.5;
   if (f.hitT > 0) { ctx.save(); }
-  sprite(name, f.x, f.y - lift - bob + (f.air ? 0 : 6), size, { flip, alpha, clipY: f.air ? null : f.y + 1 });
+  if (!f.air) shadow(f.x, f.y, r * 0.28);
+  sprite(name, f.x, f.y - lift - bob, size, { flip, alpha });
   if (f.hitT > 0) ctx.restore();
-  if (!f.air) { ctx.save(); ctx.globalAlpha = 0.65 * alpha; ctx.strokeStyle = 'rgba(235,240,255,0.9)'; ctx.lineWidth = 1.6; const w = r * 0.32 + Math.sin(f.phase * 5) * 2; ctx.beginPath(); ctx.ellipse(f.x, f.y + 1, w, w * 0.28, 0, 0, 7); ctx.stroke(); ctx.restore(); }
   if (f.hidden) centered('fx_mist', f.x, f.y - r * 0.4, r * 0.9, { alpha: 0.35 + Math.sin(f.phase * 2) * 0.1 });
   if (f.bubble > 0 && SPR.fx_bubble) centered('fx_bubble', f.x, f.y - r * 0.5, r * 1.2, { alpha: 0.7 });
   if (f.slowT > 0) { ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = '#9fd36a'; ctx.beginPath(); ctx.ellipse(f.x, f.y - 2, r * 0.28, r * 0.09, 0, 0, 7); ctx.fill(); ctx.restore(); }

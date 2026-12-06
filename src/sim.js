@@ -27,7 +27,7 @@ const SIM = (() => {
   function create(mapI, modeI, seed) {
     const map = D.MAPS[mapI], mode = D.MODES[modeI];
     let s = (seed || 7) >>> 0; const R = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-    return { map, mode, mapI, modeI, path: makePath(map.pts), R, seed: seed || 7, t: 0, waveT: 0, wave: 0, state: 'build', lives: mode.lives, cash: mode.cash,
+    return { map, mode, mapI, modeI, path: makePath(map.pts), R, seed: seed || 7, t: 0, waveT: 0, wave: 0, state: 'build', lives: mode.lives, cash: mode.cash + (map.cashBonus || 0),
       foes: [], towers: [], shots: [], pads: [], spores: [], rolls: [], q: [], ev: [], nid: 1, hero: null, stats: { kills: 0, leaks: 0, spent: 0 }, auto: false };
   }
 
@@ -41,7 +41,8 @@ const SIM = (() => {
   }
   function canPlace(S, k, x, y) {
     const b = S.map.bounds; if (x < b[0] || y < b[1] + 20 || x > b[2] || y > b[3]) return false;
-    if (nearestOnPath(S.path, x, y).dist < 40) return false;
+    if (nearestOnPath(S.path, x, y).dist < 50) return false;
+    if (S.map.riverPts && nearestOnPath(S.river || (S.river = makePath(S.map.riverPts)), x, y).dist < 76) return false;
     for (const t of S.towers) if (Math.hypot(t.x - x, t.y - y) < 46) return false;
     return true;
   }
@@ -68,7 +69,7 @@ const SIM = (() => {
   // ---- raiders ----
   function spawn(S, k, d, hpK) {
     const F = D.FOES[k]; const hp = Math.round(F.hp * (hpK || 1) * 10) / 10;
-    const f = { id: S.nid++, k, F, hp, max: hp, d: d || 0, spd: F.spd, slowT: 0, slowK: 1, stun: 0, burn: 0, burnT: 0, sting: 0, stingT: 0, soft: 0, softT: 0, mark: 0,
+    const f = { id: S.nid++, k, F, hp, max: hp, d: d || 0, spd: F.spd * (S.map.spdK || 1), slowT: 0, slowK: 1, stun: 0, burn: 0, burnT: 0, sting: 0, stingT: 0, soft: 0, softT: 0, mark: 0,
       air: !!F.air, hidden: !!F.hidden, boss: !!F.boss, off: (S.R() - 0.5) * 14, hitT: 0, x: 0, y: 0, bubble: 0, dashT: 0, dashCd: 1 + S.R() * 2, specT: 3 + S.R() * 3, calls: [0.75, 0.5, 0.25], melted: false, phase: S.R() * 6, alive: true, padT: 0 };
     S.foes.push(f); if (f.boss) S.ev.push({ k: 'boss', f }); return f;
   }

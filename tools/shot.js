@@ -7,11 +7,11 @@ const { chromium } = require('playwright');
   await p.goto('file://' + process.cwd() + '/dist/index.html?nosave'); await p.waitForTimeout(1200);
   await p.screenshot({ path: '/tmp/hh/t_title.png' });
   await p.mouse.click(w / 2, h / 2); await p.waitForTimeout(500); await p.screenshot({ path: '/tmp/hh/t_maps.png' });
-  await p.evaluate(() => window.__hh.start(0, 1)); await p.waitForTimeout(600);
+  await p.evaluate((m) => window.__hh.start(m, 1), +(process.env.MAP || 0)); await p.waitForTimeout(600);
   await p.screenshot({ path: '/tmp/hh/t_play0.png' });
   // place some defenders through the real tap path
   const res = await p.evaluate(() => { const H = window.__hh; const G = H.G; const L = H.layout(); const S = G.S; S.cash = 5000; const out = [];
-    const spots = [['bristle', 520, 330], ['cobble', 300, 470], ['wick', 700, 470], ['thistle', 880, 300], ['shellby', 420, 330], ['lily', 1000, 470], ['puff', 640, 340], ['burrow', 200, 450]];
+    const spots = [['bristle', 520, 560], ['cobble', 250, 400], ['wick', 760, 420], ['thistle', 1060, 420], ['shellby', 420, 330], ['lily', 1200, 560], ['puff', 640, 640], ['burrow', 150, 520]];
     for (const [k, x, y] of spots) { G.placing = k; H.tap(L.ox + x * L.k, L.oy + y * L.k); out.push(k + ':' + (S.towers.length)); }
     return out.join(' '); });
   console.log('placed', res);
