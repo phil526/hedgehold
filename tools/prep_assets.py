@@ -31,9 +31,8 @@ for n in names:
     im = Image.open(p).convert('RGBA'); cap = 240 if n.startswith('foe_') and n.split('_')[1] in ('tollmaw', 'frostqueen', 'boghag', 'tinker', 'kite', 'troll', 'ogre') else 180
     if max(im.size) > cap: im.thumbnail((cap, cap), Image.LANCZOS)
     im.save(os.path.join(out, n + '.webp'), 'WEBP', quality=86, method=6)
-# the two painted river maps (boards)
-for n, src in [('board_wend', 'map'), ('board_beyond', 'map2')]:
-    im = Image.open(find(src)).convert('RGB'); im.save(os.path.join(out, n + '.jpg'), 'JPEG', quality=88)
+# the boards are Hedgehold's own paintings (assets/boards/board_*.jpg, painted in ChatGPT): copied as they are
+for f in glob.glob(os.path.join(R, 'assets', 'boards', 'board_*.jpg')): shutil.copy(f, out)
 for b in ['green', 'red', 'orange', 'dark']:
     for s in ['up', 'down']: shutil.copy(os.path.join(TB, 'assets/buttons/%s_%s.webp' % (b, s)), os.path.join(R, 'assets/sprites/btn_%s_%s.webp' % (b, s)))
 os.makedirs(os.path.join(R, 'assets', 'sfx'), exist_ok=True)
