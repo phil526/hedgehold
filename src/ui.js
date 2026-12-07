@@ -46,11 +46,16 @@ function spriteImg(im, x, y, h, alpha) { if (!im) return; const w = h * im.width
 function foePic(k) { const F = FOES[k]; for (const n of ['foe_' + F.art + '_n', 'foe_' + F.art + '_idle_0', 'foe_' + F.art + '_run_0', 'foe_' + F.art]) if (SPR[n]) return n; return null; }
 
 // ---- title: painted logo, living line-up, a goblin scout, a real menu ----
+// Played from the Trocadero Arcade website (phil526.github.io): the title and pause menus then offer
+// BACK TO ARCADE, which opens the arcade's home page. Hidden on the Claude link and elsewhere (?arcade shows it anywhere).
+const ARCADE = location.hostname === 'phil526.github.io' || new URLSearchParams(location.search).has('arcade');
+const goToArcade = () => { setTimeout(() => { location.href = 'https://phil526.github.io/'; }, 200); };
 const TITLE_CAST = ['cobble', 'puff', 'shellby', 'burrow', 'bristle', 'wick', 'lily', 'thistle'];
 function titleItems() {
   const run = SAVE.run && MAPS[SAVE.run.mapI] ? SAVE.run : null; const out = [['PLAY', () => { sfx('chime'); toMaps(); }]];
   if (run) out.push(['CONTINUE', () => { sfx('chime'); continueRun(); }, MAPS[run.mapI].name + ' · ' + MODES[run.modeI].name + ' · wave ' + (run.wave + 1)]);
-  out.push(['HALL OF HEROES', () => { sfx('chime'); G.scene = 'hall'; }]); out.push(['OPTIONS', () => { sfx('chime'); G.scene = 'options'; G.optSel = 0; }]); return out;
+  out.push(['HALL OF HEROES', () => { sfx('chime'); G.scene = 'hall'; }]); out.push(['OPTIONS', () => { sfx('chime'); G.scene = 'options'; G.optSel = 0; }]);
+  if (ARCADE) out.push(['BACK TO ARCADE', () => { sfx('chime'); goToArcade(); }]); return out;
 }
 function titlePress(btn) {
   const it = titleItems(); G.tsel = clamp(G.tsel || 0, 0, it.length - 1);
