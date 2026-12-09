@@ -48,7 +48,7 @@ function foePic(k) { const F = FOES[k]; for (const n of ['foe_' + F.art + '_n', 
 // ---- title: painted logo, living line-up, a goblin scout, a real menu ----
 // Played from the Trocadero Arcade website (phil526.github.io): the title and pause menus then offer
 // BACK TO ARCADE, which opens the arcade's home page. Hidden on the Claude link and elsewhere (?arcade shows it anywhere).
-const ARCADE = location.hostname === 'phil526.github.io' || new URLSearchParams(location.search).has('arcade');
+const ARCADE = /^(phil526\.github\.io|(www\.)?trocaderoarcade\.com)$/.test(location.hostname) || new URLSearchParams(location.search).has('arcade');
 const goToArcade = () => { setTimeout(() => { location.href = 'https://phil526.github.io/'; }, 200); };
 const TITLE_CAST = ['cobble', 'puff', 'shellby', 'burrow', 'bristle', 'wick', 'lily', 'thistle'];
 function titleItems() {
