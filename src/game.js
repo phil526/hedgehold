@@ -530,7 +530,7 @@ function frame(now) {
 }
 function render() {
   G.buttons = []; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (G.scene === 'title') { drawTitleV5(); return; }
+  if (G.scene === 'title') { if (window.FSB) FSB.menu(); drawTitleV5(); return; } // full screen button, top right, on the title
   if (G.scene === 'hall') { drawHall(); return; }
   if (G.scene === 'options') { drawOptions(); return; }
   if (G.scene === 'maps') { drawMaps(); return; }
