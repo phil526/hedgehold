@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
+  <script src="/arcade-pad.js?v=1" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1111,7 +1112,7 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => { const k = e.code && e.code !== 'Unidentified' ? e.code : e.key; const dir = DIRK[k] || DIRK[e.key]; if (dir) KEYS[dir] = false; });
 if (IS_XBOX) { history.pushState({ hh: 1 }, ''); window.addEventListener('popstate', () => { history.pushState({ hh: 1 }, ''); press('b'); }); document.body.classList.add('xbox'); }
 function pollPad(dt) {
-  const pads = navigator.getGamepads ? navigator.getGamepads() : []; let p = null; for (const q of pads) if (q && q.connected) { p = q; break; }
+  const pads = navigator.getGamepads ? (globalThis.TrocaderoPad?.read() ?? navigator.getGamepads()) : []; let p = null; for (const q of pads) if (q && q.connected) { p = q; break; }
   if (!p) { PAD.ax = PAD.ay = 0; return; }
   const b = (i) => !!(p.buttons[i] && p.buttons[i].pressed);
   const map = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, rt: 7, view: 8, start: 9, up: 12, down: 13, left: 14, right: 15 };
